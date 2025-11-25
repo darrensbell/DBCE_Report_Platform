@@ -1,4 +1,3 @@
-
 // [15] Centralized Date Formatting
 // Uses Intl.DateTimeFormat with caching for performance
 
@@ -15,7 +14,11 @@ const getFormatter = (options: Intl.DateTimeFormatOptions = {}) => {
 export const formatDate = (date: string | Date | null): string => {
   if (!date) return '-';
   const d = typeof date === 'string' ? new Date(date) : date;
-  return getFormatter({ day: 'numeric', month: 'short', year: 'numeric' }).format(d);
+  return getFormatter({
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(d);
 };
 
 export const formatShortDate = (date: string | Date | null): string => {
@@ -27,11 +30,20 @@ export const formatShortDate = (date: string | Date | null): string => {
 export const formatDayDate = (date: string | Date | null): string => {
   if (!date) return '-';
   const d = typeof date === 'string' ? new Date(date) : date;
-  return getFormatter({ weekday: 'short', day: 'numeric', month: 'short' }).format(d);
+  return getFormatter({
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  }).format(d);
 };
 
 export const formatDateTime = (date: string | Date | null): string => {
   if (!date) return '-';
   const d = typeof date === 'string' ? new Date(date) : date;
-  return getFormatter({ day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(d);
+  return getFormatter({
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(d);
 };

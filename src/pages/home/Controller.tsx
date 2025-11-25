@@ -1,14 +1,20 @@
-
 import React, { useEffect, useState, useCallback } from 'react';
 import WelcomeHero from './parts/WelcomeHero';
 import EventGrid from './parts/EventGrid';
 import EventCard from './parts/EventCard';
 import ArchivePromptModal from '../../components/Modals/ArchivePromptModal';
 
-import { getEventSummaries, getSalesTrends } from '../../services/sales/getDashboardMetrics';
+import {
+  getEventSummaries,
+  getSalesTrends,
+} from '../../services/sales/getDashboardMetrics';
 import { getAllShows } from '../../services/shows/getShows';
 import { toggleEventFavorite } from '../../services/home/homeService';
-import { getArchivableShows, archiveEvent, snoozeArchiveEvent } from '../../services/shows/archiveService';
+import {
+  getArchivableShows,
+  archiveEvent,
+  snoozeArchiveEvent,
+} from '../../services/shows/archiveService';
 import { EventSummary, ShowDefinition, SubtotalByDateEvent } from '../../types';
 import { requestCache } from '../../services/requestCache';
 
@@ -19,7 +25,8 @@ const HomeController: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
 
   // Archive State
-  const [archiveCandidate, setArchiveCandidate] = useState<ShowDefinition | null>(null);
+  const [archiveCandidate, setArchiveCandidate] =
+    useState<ShowDefinition | null>(null);
   const [isArchiving, setIsArchiving] = useState(false);
 
   const loadData = useCallback(async () => {
@@ -33,7 +40,7 @@ const HomeController: React.FC = () => {
       const [sData, shData, tData] = await Promise.all([
         getEventSummaries(),
         getAllShows(),
-        getSalesTrends(startDate)
+        getSalesTrends(startDate),
       ]);
 
       setSummaries(sData);
@@ -45,9 +52,8 @@ const HomeController: React.FC = () => {
       if (candidates.length > 0) {
         setArchiveCandidate(candidates[0]); // Show first one found
       }
-
     } catch (e) {
-      console.error("Home load failed", e);
+      console.error('Home load failed', e);
     } finally {
       setIsLoading(false);
     }
@@ -67,7 +73,9 @@ const HomeController: React.FC = () => {
     try {
       await toggleEventFavorite(eventName, !currentStatus);
       loadData();
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      console.error(e);
+    }
   };
 
   const handleArchiveConfirm = async () => {
@@ -78,10 +86,10 @@ const HomeController: React.FC = () => {
       setArchiveCandidate(null);
       // Clear cache to ensure archived show disappears immediately
       requestCache.clear();
-      loadData(); 
-    } catch (e) { 
-      console.error("Archive failed", e);
-      alert("Failed to archive show. Please check database permissions.");
+      loadData();
+    } catch (e) {
+      console.error('Archive failed', e);
+      alert('Failed to archive show. Please check database permissions.');
     } finally {
       setIsArchiving(false);
     }
@@ -92,7 +100,9 @@ const HomeController: React.FC = () => {
     try {
       await snoozeArchiveEvent(archiveCandidate.event_name);
       setArchiveCandidate(null);
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      console.error(e);
+    }
   };
 
   // Aggregations
@@ -102,65 +112,84 @@ const HomeController: React.FC = () => {
   yesterday.setDate(today.getDate() - 1);
   const yesterdayStr = yesterday.toISOString().split('T')[0];
 
-  const yesterdayMetrics = trends.filter(t => t.transaction_date === yesterdayStr);
-  const yesterdayRev = yesterdayMetrics.reduce((a, b) => a + Number(b.total_gross_value), 0);
-  const yesterdayTix = yesterdayMetrics.reduce((a, b) => a + Number(b.total_tickets_sold), 0);
+  const yesterdayMetrics = trends.filter(
+    (t) => t.transaction_date === yesterdayStr
+  );
+  const yesterdayRev = yesterdayMetrics.reduce(
+    (a, b) => a + Number(b.total_gross_value),
+    0
+  );
+  const yesterdayTix = yesterdayMetrics.reduce(
+    (a, b) => a + Number(b.total_tickets_sold),
+    0
+  );
 
   // Helper to filter trends for specific event
-  const getEventTrend = (eventName: string) => trends.filter(t => t.event_name === eventName);
+  const getEventTrend = (eventName: string) =>
+    trends.filter((t) => t.event_name === eventName);
 
   // Filter out archived shows from the grid
-  const archivedEventNames = shows.filter(s => s.is_archived).map(s => s.event_name);
-  const visibleSummaries = summaries.filter(s => !archivedEventNames.includes(s.event_name || ''));
+  const archivedEventNames = shows
+    .filter((s) => s.is_archived)
+    .map((s) => s.event_name);
+  const visibleSummaries = summaries.filter(
+    (s) => !archivedEventNames.includes(s.event_name || '')
+  );
 
   return (
     <>
       <div className="max-w-[1600px] mx-auto">
-        
-        <WelcomeHero 
-           yesterdayRevenue={yesterdayRev} 
-           yesterdayTickets={yesterdayTix} 
-           eventCount={visibleSummaries.length} 
+        <WelcomeHero
+          yesterdayRevenue={yesterdayRev}
+          yesterdayTickets={yesterdayTix}
+          eventCount={visibleSummaries.length}
         />
 
         <div className="mb-6 flex justify-between items-end">
-           <h2 className="text-2xl font-black text-white">Active Productions</h2>
-           <div className="text-sm text-slate-500">Sorted by Priority & Revenue</div>
+          <h2 className="text-2xl font-black text-white">Active Productions</h2>
+          <div className="text-sm text-slate-500">
+            Sorted by Priority & Revenue
+          </div>
         </div>
 
         <EventGrid>
-           {visibleSummaries.map(event => {
-              const eventName = event.event_name || '';
-              
-              // Find all show definitions for this event (e.g. Matinee, Evening)
-              const eventShows = shows.filter(s => s.event_name === eventName);
-              
-              // Aggregate targets from all performances so the progress bar reflects the TOTAL budget
-              const totalRevenueTarget = eventShows.reduce((sum, s) => sum + (Number(s.revenue_target) || 0), 0);
-              
-              // Use the first show definition for metadata like venue and favorite status
-              const primaryShowDef = eventShows[0];
-              
-              // Construct a display definition that includes the aggregated target
-              const displayDef = primaryShowDef ? {
-                  ...primaryShowDef,
-                  revenue_target: totalRevenueTarget
-              } : undefined;
+          {visibleSummaries.map((event) => {
+            const eventName = event.event_name || '';
 
-              return (
-                 <EventCard 
-                    key={eventName}
-                    summary={event}
-                    showDef={displayDef}
-                    trendData={getEventTrend(eventName)}
-                    onPin={() => handlePin(eventName, !!displayDef?.is_favorite)}
-                 />
-              );
-           })}
+            // Find all show definitions for this event (e.g. Matinee, Evening)
+            const eventShows = shows.filter((s) => s.event_name === eventName);
+
+            // Aggregate targets from all performances so the progress bar reflects the TOTAL budget
+            const totalRevenueTarget = eventShows.reduce(
+              (sum, s) => sum + (Number(s.revenue_target) || 0),
+              0
+            );
+
+            // Use the first show definition for metadata like venue and favorite status
+            const primaryShowDef = eventShows[0];
+
+            // Construct a display definition that includes the aggregated target
+            const displayDef = primaryShowDef
+              ? {
+                  ...primaryShowDef,
+                  revenue_target: totalRevenueTarget,
+                }
+              : undefined;
+
+            return (
+              <EventCard
+                key={eventName}
+                summary={event}
+                showDef={displayDef}
+                trendData={getEventTrend(eventName)}
+                onPin={() => handlePin(eventName, !!displayDef?.is_favorite)}
+              />
+            );
+          })}
         </EventGrid>
       </div>
 
-      <ArchivePromptModal 
+      <ArchivePromptModal
         isOpen={!!archiveCandidate}
         show={archiveCandidate}
         onClose={() => setArchiveCandidate(null)}

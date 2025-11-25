@@ -32,10 +32,9 @@ export const usePrint = (documentTitlePrefix: string): UsePrintResult => {
       setTimeout(() => {
         document.title = originalTitle;
       }, 500);
-
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Print failed:', err);
-      setPrintError(err.message || 'An error occurred while trying to print.');
+      setPrintError((err as Error).message || 'An error occurred while trying to print.');
     }
   }, [documentTitlePrefix]);
 

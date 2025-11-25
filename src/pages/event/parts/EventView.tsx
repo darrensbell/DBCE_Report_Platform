@@ -22,19 +22,33 @@ interface Props {
   onRetry: () => void;
 }
 
-const EventView: React.FC<Props> = ({ eventName, data, state, error, onRetry }) => {
-  const [errorLogs, setErrorLogs] = useState<{id: string, msg: string}[]>([]);
-  
+const EventView: React.FC<Props> = ({
+  eventName,
+  data,
+  state,
+  error,
+  onRetry,
+}) => {
+  const [errorLogs, setErrorLogs] = useState<{ id: string; msg: string }[]>([]);
+
   const { handlePrint, printError } = usePrint(`Report_${eventName}`);
   const { generatePdf, loadingPdf, pdfError } = useEventPdf(eventName, data);
 
   const removeError = (id: string) => {
-    setErrorLogs(prev => prev.filter(e => e.id !== id));
+    setErrorLogs((prev) => prev.filter((e) => e.id !== id));
   };
 
   useEffect(() => {
-    if (printError) setErrorLogs(prev => [...prev, { id: Math.random().toString(), msg: `Print failed: ${printError}` }]);
-    if (pdfError) setErrorLogs(prev => [...prev, { id: Math.random().toString(), msg: `PDF Export failed: ${pdfError}` }]);
+    if (printError)
+      setErrorLogs((prev) => [
+        ...prev,
+        { id: Math.random().toString(), msg: `Print failed: ${printError}` },
+      ]);
+    if (pdfError)
+      setErrorLogs((prev) => [
+        ...prev,
+        { id: Math.random().toString(), msg: `PDF Export failed: ${pdfError}` },
+      ]);
   }, [printError, pdfError]);
 
   if (state === FetchState.LOADING) {
@@ -55,16 +69,20 @@ const EventView: React.FC<Props> = ({ eventName, data, state, error, onRetry }) 
           <div className="w-12 h-12 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-4 border border-red-500/20">
             <AlertCircle className="w-6 h-6 text-red-500" />
           </div>
-          <h2 className="text-xl font-bold text-white mb-2">Unable to load event</h2>
-          <p className="text-slate-400 mb-6">{error || "Could not find data for this event."}</p>
+          <h2 className="text-xl font-bold text-white mb-2">
+            Unable to load event
+          </h2>
+          <p className="text-slate-400 mb-6">
+            {error || 'Could not find data for this event.'}
+          </p>
           <div className="flex gap-3 justify-center">
-            <Link 
+            <Link
               to="/dashboard"
               className="px-4 py-2 bg-slate-800 text-slate-300 rounded-lg font-medium hover:bg-slate-700 transition-colors"
             >
               Back to Dashboard
             </Link>
-            <button 
+            <button
               type="button"
               onClick={onRetry}
               className="px-4 py-2 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-500 transition-colors cursor-pointer shadow-lg shadow-indigo-500/20"
@@ -79,37 +97,49 @@ const EventView: React.FC<Props> = ({ eventName, data, state, error, onRetry }) 
 
   if (!data) return null;
 
-  const venueName = data.shows.length > 0 ? data.shows[0].venue_name : 'Unknown Venue';
+  const venueName =
+    data.shows.length > 0 ? data.shows[0].venue_name : 'Unknown Venue';
 
   return (
     <div className="h-full flex flex-col bg-slate-950 overflow-hidden font-sans">
-      <EventHeader 
-        eventName={eventName} 
-        venueName={venueName} 
-        loadingPdf={loadingPdf} 
-        onPrint={handlePrint} 
-        onGeneratePdf={generatePdf} 
+      <EventHeader
+        eventName={eventName}
+        venueName={venueName}
+        loadingPdf={loadingPdf}
+        onPrint={handlePrint}
+        onGeneratePdf={generatePdf}
       />
-      
+
       <main className="flex-1 overflow-y-auto scroll-smooth">
         <div className="max-w-[1600px] w-full mx-auto px-6 py-8">
-
           {/* Print Only Header */}
           <div className="hidden print:block mb-8">
-            <h1 className="text-3xl font-bold text-black">{eventName} - Performance Report</h1>
-            <p className="text-sm text-gray-600">Generated on {new Date().toLocaleDateString()} • TheatreSalesPro</p>
+            <h1 className="text-3xl font-bold text-black">
+              {eventName} - Performance Report
+            </h1>
+            <p className="text-sm text-gray-600">
+              Generated on {new Date().toLocaleDateString()} • TheatreSalesPro
+            </p>
           </div>
 
           {/* Error Logs Bar */}
           {errorLogs.length > 0 && (
             <div className="mb-6 space-y-2 no-print">
               {errorLogs.map((err) => (
-                <div key={err.id} className="bg-red-500/10 border border-red-500/20 p-4 rounded-lg flex justify-between items-center animate-in fade-in slide-in-from-top-2">
+                <div
+                  key={err.id}
+                  className="bg-red-500/10 border border-red-500/20 p-4 rounded-lg flex justify-between items-center animate-in fade-in slide-in-from-top-2"
+                >
                   <div className="flex items-center gap-3">
                     <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0" />
-                    <span className="text-sm text-red-400 font-medium">{err.msg}</span>
+                    <span className="text-sm text-red-400 font-medium">
+                      {err.msg}
+                    </span>
                   </div>
-                  <button onClick={() => removeError(err.id)} className="text-red-400 hover:text-red-300 transition-colors cursor-pointer">
+                  <button
+                    onClick={() => removeError(err.id)}
+                    className="text-red-400 hover:text-red-300 transition-colors cursor-pointer"
+                  >
                     <XCircle className="w-5 h-5" />
                   </button>
                 </div>
@@ -120,10 +150,9 @@ const EventView: React.FC<Props> = ({ eventName, data, state, error, onRetry }) 
           <EventKPIs data={data} />
           <EventCharts data={data} />
           <EventTables data={data} />
-          
         </div>
       </main>
-      
+
       <Footer />
     </div>
   );

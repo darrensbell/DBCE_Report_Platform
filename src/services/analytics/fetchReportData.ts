@@ -1,5 +1,4 @@
-
-import { 
+import {
   fetchSummaries,
   fetchPriceBandSummary,
   fetchChannelSummary,
@@ -9,7 +8,7 @@ import {
   fetchShowTimeStats,
   fetchBasketSizeStats,
   fetchDailySalesStats,
-  fetchEventCapacityStats
+  fetchEventCapacityStats,
 } from './loader';
 import { getRevenueReport } from './strategies/revenueReports';
 import { getAudienceReport } from './strategies/audienceReports';
@@ -23,16 +22,16 @@ export type { ReportPayload };
 export const fetchReportData = async (code: string): Promise<ReportPayload> => {
   // Parallel fetch using ONLY optimized views - NO RAW SALES
   const [
-    summaries, 
-    priceBands, 
-    channels, 
-    hourlyStats, 
-    leadTimeStats, 
-    dowStats, 
+    summaries,
+    priceBands,
+    channels,
+    hourlyStats,
+    leadTimeStats,
+    dowStats,
     showTimeStats,
     basketStats,
     dailyStats,
-    capacityStats
+    capacityStats,
   ] = await Promise.all([
     fetchSummaries(),
     fetchPriceBandSummary(),
@@ -43,10 +42,10 @@ export const fetchReportData = async (code: string): Promise<ReportPayload> => {
     fetchShowTimeStats(),
     fetchBasketSizeStats(),
     fetchDailySalesStats(),
-    fetchEventCapacityStats()
+    fetchEventCapacityStats(),
   ]);
 
-  const context: AnalyticsData = { 
+  const context: AnalyticsData = {
     summaries,
     priceBands,
     channels,
@@ -56,14 +55,14 @@ export const fetchReportData = async (code: string): Promise<ReportPayload> => {
     showTimeStats,
     basketStats,
     dailyStats,
-    capacityStats
+    capacityStats,
   };
 
   // Dispatch to strategy based on prefix
   if (code.startsWith('REV-')) {
     return getRevenueReport(code, context);
   }
-  
+
   if (code.startsWith('AUD-')) {
     return getAudienceReport(code, context);
   }

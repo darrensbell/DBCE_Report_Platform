@@ -1,4 +1,3 @@
-
 // Matches 'event_summary' VIEW
 export interface EventSummary {
   event_name: string | null;
@@ -197,7 +196,7 @@ export interface DashboardData {
   priceBands: PriceBandMetric[];
   leadTimes: BookingLeadTime[];
   hourlySales: HourlySalesMetric[];
-  
+
   // New Data Points
   allEventNames: string[]; // Full list of known events for selector
   basketSizes: BasketSizeMetric[];
@@ -205,14 +204,14 @@ export interface DashboardData {
   weeklyPacing: WeeklyPacingMetric[];
   salesVelocity: SalesVelocityMetric;
   pareto: ParetoMetric[];
-  
+
   metrics: {
     revenueChange: number; // percentage
     ticketsChange: number; // percentage
     globalOccupancy: number; // percentage
     occupancySold: number;
     occupancyCapacity: number;
-  }
+  };
 }
 
 export interface EventDetailData {

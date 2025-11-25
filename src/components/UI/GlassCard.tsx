@@ -6,13 +6,14 @@ interface GlassCardProps {
   hoverEffect?: boolean;
 }
 
-const GlassCard: React.FC<GlassCardProps> = ({ 
-  children, 
-  className = '', 
-  hoverEffect = false 
+const GlassCard: React.FC<GlassCardProps> = ({
+  children,
+  className = '',
+  hoverEffect = false,
 }) => {
   return (
-    <div className={`
+    <div
+      className={`
       relative overflow-hidden
       bg-slate-900/60 backdrop-blur-xl
       border border-white/10
@@ -21,7 +22,8 @@ const GlassCard: React.FC<GlassCardProps> = ({
       glass-card
       ${hoverEffect ? 'transition-all duration-300 hover:bg-slate-800/60 hover:border-white/20 hover:shadow-2xl hover:-translate-y-1' : ''}
       ${className}
-    `}>
+    `}
+    >
       {children}
     </div>
   );

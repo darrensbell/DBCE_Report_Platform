@@ -31,14 +31,16 @@
     size: auto;
     margin: 5mm;
   }
-  
+
   * {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
 
   /* RESET TO WHITE FOR PRINTING */
-  html, body, #root {
+  html,
+  body,
+  #root {
     background-color: #ffffff !important;
     color: #000000 !important;
     height: auto !important;
@@ -50,7 +52,11 @@
     position: relative !important;
   }
 
-  #root > div, .h-screen, .h-full, .overflow-hidden, .overflow-y-auto {
+  #root > div,
+  .h-screen,
+  .h-full,
+  .overflow-hidden,
+  .overflow-y-auto {
     height: auto !important;
     width: 100% !important;
     overflow: visible !important;
@@ -58,7 +64,12 @@
     position: static !important;
   }
 
-  header, footer, .no-print, button, nav, .fixed {
+  header,
+  footer,
+  .no-print,
+  button,
+  nav,
+  .fixed {
     display: none !important;
   }
 
@@ -75,7 +86,7 @@
     display: grid !important;
     break-inside: avoid;
   }
-  
+
   .recharts-responsive-container {
     min-height: 300px !important;
     width: 100% !important;
@@ -86,21 +97,27 @@
   }
 
   /* Glass Cards become Borders for Print */
-  .glass-card, .bg-slate-900, .bg-white {
+  .glass-card,
+  .bg-slate-900,
+  .bg-white {
     background-color: #ffffff !important;
     border: 1px solid #ddd !important;
     box-shadow: none !important;
     color: #000 !important;
   }
 
-  .text-slate-400, .text-slate-500 {
+  .text-slate-400,
+  .text-slate-500 {
     color: #555 !important;
   }
-  .text-white, .text-slate-100 {
+  .text-white,
+  .text-slate-100 {
     color: #000 !important;
   }
-  
-  h1, h2, h3 {
+
+  h1,
+  h2,
+  h3 {
     break-after: avoid;
     page-break-after: avoid;
   }

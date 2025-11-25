@@ -1,8 +1,18 @@
 import { supabase } from '../../supabaseClient/client';
-import { EventSummary, Last7DaysSales, SubtotalByDateEvent, ShowDefinition, ShowPerformanceStats, ChannelData, PriceBandMetric } from '../../types';
+import {
+  EventSummary,
+  Last7DaysSales,
+  SubtotalByDateEvent,
+  ShowDefinition,
+  ShowPerformanceStats,
+  ChannelData,
+  PriceBandMetric,
+} from '../../types';
 import { requestCache } from '../requestCache';
 
-export const getEventSummary = async (eventName: string): Promise<EventSummary | null> => {
+export const getEventSummary = async (
+  eventName: string
+): Promise<EventSummary | null> => {
   return requestCache.wrap(`event_summary_${eventName}`, async () => {
     const { data, error } = await supabase
       .from('event_summary')
@@ -15,7 +25,9 @@ export const getEventSummary = async (eventName: string): Promise<EventSummary |
   });
 };
 
-export const getEventSalesHistory = async (eventName: string): Promise<SubtotalByDateEvent[]> => {
+export const getEventSalesHistory = async (
+  eventName: string
+): Promise<SubtotalByDateEvent[]> => {
   return requestCache.wrap(`event_history_${eventName}`, async () => {
     const { data, error } = await supabase
       .from('subtotal_by_date_event')
@@ -28,22 +40,30 @@ export const getEventSalesHistory = async (eventName: string): Promise<SubtotalB
   });
 };
 
-export const getEventRecentTransactions = async (eventName: string): Promise<Last7DaysSales[]> => {
+export const getEventRecentTransactions = async (
+  eventName: string
+): Promise<Last7DaysSales[]> => {
   // Shorter cache for live transactions
-  return requestCache.wrap(`event_transactions_${eventName}`, async () => {
-    const { data, error } = await supabase
-      .from('last_7_days_sales')
-      .select('*')
-      .eq('event_name', eventName)
-      .order('transaction_date', { ascending: false })
-      .limit(50);
+  return requestCache.wrap(
+    `event_transactions_${eventName}`,
+    async () => {
+      const { data, error } = await supabase
+        .from('last_7_days_sales')
+        .select('*')
+        .eq('event_name', eventName)
+        .order('transaction_date', { ascending: false })
+        .limit(50);
 
-    if (error) throw error;
-    return data as Last7DaysSales[];
-  }, 10 * 1000);
+      if (error) throw error;
+      return data as Last7DaysSales[];
+    },
+    10 * 1000
+  );
 };
 
-export const getEventChannels = async (eventName: string): Promise<ChannelData[]> => {
+export const getEventChannels = async (
+  eventName: string
+): Promise<ChannelData[]> => {
   return requestCache.wrap(`event_channels_${eventName}`, async () => {
     const { data, error } = await supabase
       .from('sales')
@@ -64,7 +84,9 @@ export const getEventChannels = async (eventName: string): Promise<ChannelData[]
   });
 };
 
-export const getEventPriceBands = async (eventName: string): Promise<PriceBandMetric[]> => {
+export const getEventPriceBands = async (
+  eventName: string
+): Promise<PriceBandMetric[]> => {
   return requestCache.wrap(`event_pricebands_${eventName}`, async () => {
     const { data, error } = await supabase
       .from('sales')
@@ -73,7 +95,7 @@ export const getEventPriceBands = async (eventName: string): Promise<PriceBandMe
 
     if (error) throw error;
 
-    const map = new Map<string, { revenue: number, tickets: number }>();
+    const map = new Map<string, { revenue: number; tickets: number }>();
     data.forEach((row: any) => {
       const pb = row.price_band_name || 'Unknown';
       const curr = map.get(pb) || { revenue: 0, tickets: 0 };
@@ -83,12 +105,19 @@ export const getEventPriceBands = async (eventName: string): Promise<PriceBandMe
     });
 
     return Array.from(map.entries())
-      .map(([name, val]) => ({ name, revenue: val.revenue, tickets: val.tickets }))
+      .map(([name, val]) => ({
+        name,
+        revenue: val.revenue,
+        tickets: val.tickets,
+      }))
       .sort((a, b) => b.revenue - a.revenue);
   });
 };
 
-export const getEventPerformanceStats = async (eventName: string, shows: ShowDefinition[]): Promise<ShowPerformanceStats[]> => {
+export const getEventPerformanceStats = async (
+  eventName: string,
+  shows: ShowDefinition[]
+): Promise<ShowPerformanceStats[]> => {
   return requestCache.wrap(`event_stats_${eventName}`, async () => {
     let allSales: any[] = [];
     let page = 0;
@@ -118,12 +147,12 @@ export const getEventPerformanceStats = async (eventName: string, shows: ShowDef
 
     const statsMap = new Map<string, { sold: number; dates: Set<string> }>();
 
-    shows.forEach(show => {
+    shows.forEach((show) => {
       statsMap.set(show.show_time, { sold: 0, dates: new Set() });
     });
 
     allSales.forEach((row: any) => {
-      const showTime = row.show_time || 'Unknown'; 
+      const showTime = row.show_time || 'Unknown';
       const current = statsMap.get(showTime) || { sold: 0, dates: new Set() };
       current.sold += Number(row.sold_tickets || 0);
       if (row.performance_date) {
@@ -135,34 +164,38 @@ export const getEventPerformanceStats = async (eventName: string, shows: ShowDef
     const results: ShowPerformanceStats[] = [];
 
     for (const [showTime, stat] of statsMap.entries()) {
-        const showDef = shows.find(s => s.show_time === showTime);
-        const totalSold = stat.sold;
-        const distinctPerformances = stat.dates.size;
-        const singleShowCapacity = showDef?.venue_total_capacity || 0;
-        const runCountForCapacity = distinctPerformances > 0 ? distinctPerformances : (showDef ? 1 : 0);
-        const runCapacity = runCountForCapacity * singleShowCapacity;
-        
-        let occupancy = 0;
-        if (runCapacity > 0) {
-            occupancy = (totalSold / runCapacity) * 100;
-        }
+      const showDef = shows.find((s) => s.show_time === showTime);
+      const totalSold = stat.sold;
+      const distinctPerformances = stat.dates.size;
+      const singleShowCapacity = showDef?.venue_total_capacity || 0;
+      const runCountForCapacity =
+        distinctPerformances > 0 ? distinctPerformances : showDef ? 1 : 0;
+      const runCapacity = runCountForCapacity * singleShowCapacity;
 
-        results.push({
-            show_time: showTime,
-            total_sold: totalSold,
-            performance_count: distinctPerformances,
-            total_capacity_over_run: runCapacity,
-            occupancy_percent: Math.round(occupancy * 10) / 10,
-            average_sold_per_show: distinctPerformances > 0 ? Math.round(totalSold / distinctPerformances) : 0
-        });
+      let occupancy = 0;
+      if (runCapacity > 0) {
+        occupancy = (totalSold / runCapacity) * 100;
+      }
+
+      results.push({
+        show_time: showTime,
+        total_sold: totalSold,
+        performance_count: distinctPerformances,
+        total_capacity_over_run: runCapacity,
+        occupancy_percent: Math.round(occupancy * 10) / 10,
+        average_sold_per_show:
+          distinctPerformances > 0
+            ? Math.round(totalSold / distinctPerformances)
+            : 0,
+      });
     }
 
     return results.sort((a, b) => {
-       const aDef = shows.some(s => s.show_time === a.show_time);
-       const bDef = shows.some(s => s.show_time === b.show_time);
-       if (aDef && !bDef) return -1;
-       if (!aDef && bDef) return 1;
-       return b.total_sold - a.total_sold;
+      const aDef = shows.some((s) => s.show_time === a.show_time);
+      const bDef = shows.some((s) => s.show_time === b.show_time);
+      if (aDef && !bDef) return -1;
+      if (!aDef && bDef) return 1;
+      return b.total_sold - a.total_sold;
     });
   });
 };

@@ -1,4 +1,3 @@
-
 import { supabase } from '../../supabaseClient/client';
 import Papa from 'papaparse';
 
@@ -9,7 +8,7 @@ const parseDateTime = (dateStr: string) => {
   if (!dateStr) return null;
   try {
     const cleanStr = dateStr.trim();
-    
+
     // Split Date and Time
     const parts = cleanStr.split(' ');
     const datePart = parts[0];
@@ -34,20 +33,28 @@ const parseDateTime = (dateStr: string) => {
     } else {
       return null;
     }
-    
+
     const timeParts = timePart.split(':');
     const hour = parseInt(timeParts[0] || '0', 10);
     const minute = parseInt(timeParts[1] || '0', 10);
     const second = parseInt(timeParts[2] || '0', 10);
 
     const dateObj = new Date(Date.UTC(year, month, day, hour, minute, second));
-    
+
     if (isNaN(dateObj.getTime())) return null;
 
     return {
       isoTimestamp: dateObj.toISOString(),
       dateOnly: `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`, // YYYY-MM-DD
-      dayOfWeek: ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'][dateObj.getUTCDay()]
+      dayOfWeek: [
+        'SUNDAY',
+        'MONDAY',
+        'TUESDAY',
+        'WEDNESDAY',
+        'THURSDAY',
+        'FRIDAY',
+        'SATURDAY',
+      ][dateObj.getUTCDay()],
     };
   } catch (e) {
     return null;
@@ -86,30 +93,39 @@ export const uploadSalesCsv = async (file: File): Promise<IngestionResult> => {
         try {
           const rows = results.data as any[];
           const fields = results.meta.fields || [];
-          
+
           // 1. Header Validation
-          const requiredHeaders = ['Event Name', 'Transaction Completed Date Time', 'Sold Tickets', 'Sold Gross Value'];
-          const missingHeaders = requiredHeaders.filter(h => !fields.includes(h));
-          
+          const requiredHeaders = [
+            'Event Name',
+            'Transaction Completed Date Time',
+            'Sold Tickets',
+            'Sold Gross Value',
+          ];
+          const missingHeaders = requiredHeaders.filter(
+            (h) => !fields.includes(h)
+          );
+
           if (missingHeaders.length > 0) {
-            throw new Error(`Invalid CSV format. Missing columns: ${missingHeaders.join(', ')}`);
+            throw new Error(
+              `Invalid CSV format. Missing columns: ${missingHeaders.join(', ')}`
+            );
           }
 
           if (rows.length === 0) {
-            throw new Error("The CSV file appears to be empty.");
+            throw new Error('The CSV file appears to be empty.');
           }
 
           const transformedData = [];
           const errors: string[] = [];
           let skippedCount = 0;
-          
+
           // Set to track unique combinations in this CSV
           const csvShowConfigs = new Set<string>();
 
           // 2. Row Transformation & Validation
           for (let i = 0; i < rows.length; i++) {
             const row = rows[i];
-            
+
             // Basic data check
             if (!row['Event Name']) {
               skippedCount++;
@@ -117,15 +133,22 @@ export const uploadSalesCsv = async (file: File): Promise<IngestionResult> => {
             }
 
             // Date Validation
-            const transDT = parseDateTime(row['Transaction Completed Date Time']);
+            const transDT = parseDateTime(
+              row['Transaction Completed Date Time']
+            );
             if (!transDT) {
               skippedCount++;
-              if (errors.length < 5) errors.push(`Row ${i + 2}: Invalid Transaction Date '${row['Transaction Completed Date Time']}'`);
+              if (errors.length < 5)
+                errors.push(
+                  `Row ${i + 2}: Invalid Transaction Date '${row['Transaction Completed Date Time']}'`
+                );
               continue;
             }
 
             const perfDT = parseDateTime(row['Performance Date Time']);
-            const transCompletedAt = parseDateTime(row['Transaction Completed At']);
+            const transCompletedAt = parseDateTime(
+              row['Transaction Completed At']
+            );
 
             let show_time = 'Evening'; // Default
             const rawStartTime = row['Performance Start Time'];
@@ -147,7 +170,7 @@ export const uploadSalesCsv = async (file: File): Promise<IngestionResult> => {
             const sold_gross_value = parseFloat(row['Sold Gross Value'] || '0');
             const sold_tickets = parseInt(row['Sold Tickets'] || '0', 10);
             const comp_tickets = parseInt(row['Comp Tickets'] || '0', 10);
-            const atp = sold_tickets > 0 ? (sold_gross_value / sold_tickets) : 0;
+            const atp = sold_tickets > 0 ? sold_gross_value / sold_tickets : 0;
             const sales_id = generateSalesId();
 
             transformedData.push({
@@ -166,12 +189,14 @@ export const uploadSalesCsv = async (file: File): Promise<IngestionResult> => {
               performance_date: perfDT?.dateOnly || null,
               show_time,
               atp,
-              transaction_dow: transDT.dayOfWeek
+              transaction_dow: transDT.dayOfWeek,
             });
           }
 
           if (transformedData.length === 0) {
-            throw new Error(`No valid rows found. Checked ${rows.length} rows. Errors: ${errors.join('; ')}`);
+            throw new Error(
+              `No valid rows found. Checked ${rows.length} rows. Errors: ${errors.join('; ')}`
+            );
           }
 
           // 3. Gap Analysis (Check if shows exist in registry)
@@ -180,42 +205,46 @@ export const uploadSalesCsv = async (file: File): Promise<IngestionResult> => {
             const { data: existingShows } = await supabase
               .from('shows')
               .select('event_name, show_time');
-            
-            const registrySet = new Set((existingShows || []).map(s => `${s.event_name}|${s.show_time}`));
-            
-            csvShowConfigs.forEach(configStr => {
+
+            const registrySet = new Set(
+              (existingShows || []).map((s) => `${s.event_name}|${s.show_time}`)
+            );
+
+            csvShowConfigs.forEach((configStr) => {
               if (!registrySet.has(configStr)) {
                 const [evt, time] = configStr.split('|');
                 missingDefinitions.push({ event_name: evt, show_time: time });
               }
             });
           } catch (gapErr) {
-            console.warn("Gap analysis failed, skipping check.", gapErr);
+            console.warn('Gap analysis failed, skipping check.', gapErr);
           }
 
           // 4. Batch Insert with Verification
           const BATCH_SIZE = 100;
           let totalInserted = 0;
-          const insertedIds: number[] = []; 
-          
+          const insertedIds: number[] = [];
+
           for (let i = 0; i < transformedData.length; i += BATCH_SIZE) {
             const batch = transformedData.slice(i, i + BATCH_SIZE);
-            
+
             const { data, error } = await supabase
               .from('sales')
               .insert(batch)
               .select('id');
-            
+
             if (error) {
-              console.error("Supabase Insert Error:", error);
+              console.error('Supabase Insert Error:', error);
               throw new Error(`Database Insert Failed: ${error.message}`);
             }
 
             if (!data || data.length === 0) {
-              throw new Error("Database reported success but returned 0 inserted rows. Check permissions.");
+              throw new Error(
+                'Database reported success but returned 0 inserted rows. Check permissions.'
+              );
             }
 
-            data.forEach(d => insertedIds.push(d.id));
+            data.forEach((d) => insertedIds.push(d.id));
             totalInserted += data.length;
           }
 
@@ -227,9 +256,11 @@ export const uploadSalesCsv = async (file: File): Promise<IngestionResult> => {
               .select('id')
               .eq('id', checkId)
               .single();
-            
+
             if (checkError || !checkData) {
-               throw new Error(`Integrity Check Failed: Records were sent but could not be found immediately after. This usually means a Row Level Security (RLS) policy blocked the write.`);
+              throw new Error(
+                `Integrity Check Failed: Records were sent but could not be found immediately after. This usually means a Row Level Security (RLS) policy blocked the write.`
+              );
             }
           }
 
@@ -237,34 +268,34 @@ export const uploadSalesCsv = async (file: File): Promise<IngestionResult> => {
           await supabase.from('import_logs').insert({
             file_name: file.name,
             row_count: totalInserted,
-            status: 'SUCCESS'
+            status: 'SUCCESS',
           });
 
           // 7. Refresh Analytics - DEPRECATED (Views are now real-time)
           // The database uses Standard Views now, so no manual refresh RPC is required.
           // Data is live immediately upon insert.
 
-          resolve({ 
-            success: true, 
+          resolve({
+            success: true,
             message: `Successfully ingested ${totalInserted} records. Analytics updated immediately.`,
             details: {
               totalRows: rows.length,
               inserted: totalInserted,
               skipped: skippedCount,
               errors: errors,
-              sampleId: insertedIds.length > 0 ? String(insertedIds[0]) : undefined
+              sampleId:
+                insertedIds.length > 0 ? String(insertedIds[0]) : undefined,
             },
-            missingDefinitions
+            missingDefinitions,
           });
-
         } catch (err: any) {
-          console.error("Ingestion Logic Error:", err);
+          console.error('Ingestion Logic Error:', err);
           reject(err);
         }
       },
       error: (err) => {
         reject(new Error(`CSV Parsing Failed: ${err.message}`));
-      }
+      },
     });
   });
 };

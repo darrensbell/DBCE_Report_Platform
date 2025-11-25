@@ -11,10 +11,13 @@ const EventTables: React.FC<Props> = ({ data }) => {
   return (
     <>
       <div className="mb-8 break-inside-avoid">
-         <LastWeekPerformanceTable data={data.salesHistory} title="Recent Performance (Last 7 Active Days)" />
+        <LastWeekPerformanceTable
+          data={data.salesHistory}
+          title="Recent Performance (Last 7 Active Days)"
+        />
       </div>
       <div className="grid grid-cols-1 gap-6 break-inside-avoid">
-         <RecentTransactionsTable data={data.recentTransactions} />
+        <RecentTransactionsTable data={data.recentTransactions} />
       </div>
     </>
   );

@@ -1,16 +1,15 @@
-
 import { supabase } from '../../supabaseClient/client';
-import { 
-  EventSummary, 
-  ViewPriceBandSummary, 
-  ViewChannelSummary, 
+import {
+  EventSummary,
+  ViewPriceBandSummary,
+  ViewChannelSummary,
   ViewHourlySales,
   ViewLeadTimeStats,
   ViewDayOfWeekStats,
   ViewShowTimeStats,
   ViewBasketSizeStats,
   ViewDailySalesStats,
-  ViewEventCapacityStats
+  ViewEventCapacityStats,
 } from '../../types';
 
 export const fetchSummaries = async () => {
@@ -25,7 +24,7 @@ export const fetchPriceBandSummary = async () => {
   const { data, error } = await supabase
     .from('view_price_band_summary')
     .select('*');
-  
+
   if (error) return [];
   return data as ViewPriceBandSummary[];
 };
@@ -34,15 +33,13 @@ export const fetchChannelSummary = async () => {
   const { data, error } = await supabase
     .from('view_channel_summary')
     .select('*');
-  
+
   if (error) return [];
   return data as ViewChannelSummary[];
 };
 
 export const fetchHourlySales = async () => {
-  const { data, error } = await supabase
-    .from('view_hourly_sales')
-    .select('*');
+  const { data, error } = await supabase.from('view_hourly_sales').select('*');
 
   if (error) return [];
   return data as ViewHourlySales[];

@@ -20,14 +20,18 @@ const SmartInsight: React.FC<Props> = ({ insight, loading }) => {
           <div className="flex-1 min-w-0">
             <h3 className="text-base font-bold text-white mb-1 flex items-center gap-2">
               AI Smart Insight
-              {loading && <span className="inline-block w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse"/>}
+              {loading && (
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse" />
+              )}
             </h3>
             <div className="text-slate-300 text-sm leading-relaxed font-medium opacity-90">
-               {loading ? (
-                 <span className="animate-pulse text-slate-500">Analyzing latest performance data...</span>
-               ) : (
-                 insight || "No strategic insights available for this period."
-               )}
+              {loading ? (
+                <span className="animate-pulse text-slate-500">
+                  Analyzing latest performance data...
+                </span>
+              ) : (
+                insight || 'No strategic insights available for this period.'
+              )}
             </div>
           </div>
         </div>

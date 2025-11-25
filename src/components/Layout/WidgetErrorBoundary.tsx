@@ -10,13 +10,12 @@ interface State {
   hasError: boolean;
 }
 
-// [08] Widget-Level Error Isolation
 class WidgetErrorBoundary extends Component<Props, State> {
   public state: State = {
-    hasError: false
+    hasError: false,
   };
 
-  public static getDerivedStateFromError(_: Error): State {
+  public static getDerivedStateFromError(): State {
     return { hasError: true };
   }
 
@@ -31,9 +30,11 @@ class WidgetErrorBoundary extends Component<Props, State> {
           <AlertTriangle className="w-8 h-8 text-red-500 mb-2" />
           <p className="text-sm font-bold text-slate-300">Widget Failed</p>
           <p className="text-xs text-slate-500 text-center mt-1">
-            {this.props.widgetName ? `Error in ${this.props.widgetName}` : 'Display error'}
+            {this.props.widgetName
+              ? `Error in ${this.props.widgetName}`
+              : 'Display error'}
           </p>
-          <button 
+          <button
             onClick={() => this.setState({ hasError: false })}
             className="mt-3 px-3 py-1 bg-white/5 hover:bg-white/10 text-xs text-slate-400 rounded-md transition-colors"
           >

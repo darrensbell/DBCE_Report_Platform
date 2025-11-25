@@ -1,4 +1,3 @@
-
 import { supabase } from '../../supabaseClient/client';
 import { ShowDefinition } from '../../types';
 
@@ -12,13 +11,13 @@ export const saveShow = async (show: Partial<ShowDefinition>) => {
     ticket_qty_available: show.ticket_qty_available,
     revenue_target: show.revenue_target,
     ticket_target: show.ticket_target,
-    is_favorite: show.is_favorite
+    is_favorite: show.is_favorite,
   };
 
   // DECISION: UPDATE or INSERT?
   // If we have a valid show_id, we MUST try to UPDATE first.
   // Upsert can sometimes fail with RLS if permissions are split, or if it attempts insert on conflict failure.
-  
+
   if (show.show_id && show.show_id.trim() !== '') {
     // --- UPDATE PATH ---
     const { data, error } = await supabase
@@ -45,10 +44,7 @@ export const saveShow = async (show: Partial<ShowDefinition>) => {
 };
 
 export const deleteShow = async (showId: string) => {
-  const { error } = await supabase
-    .from('shows')
-    .delete()
-    .eq('show_id', showId);
+  const { error } = await supabase.from('shows').delete().eq('show_id', showId);
 
   if (error) throw error;
 };

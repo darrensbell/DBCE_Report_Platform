@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState, useCallback } from 'react';
 import ShowsView from './parts/ShowsView';
 import { getAllShows } from '../../services/shows/getShows';
@@ -17,8 +16,8 @@ const ShowsController: React.FC = () => {
       const data = await getAllShows();
       setShows(data.sort((a, b) => a.event_name.localeCompare(b.event_name)));
     } catch (error: any) {
-      console.error("Failed to load shows", error);
-      setError(error.message || "Failed to load shows");
+      console.error('Failed to load shows', error);
+      setError(error.message || 'Failed to load shows');
     } finally {
       setLoading(false);
     }
@@ -38,9 +37,9 @@ const ShowsController: React.FC = () => {
   };
 
   return (
-    <ShowsView 
-      shows={shows} 
-      loading={loading} 
+    <ShowsView
+      shows={shows}
+      loading={loading}
       error={error}
       onRefresh={loadShows}
       onSave={handleSave}

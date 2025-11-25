@@ -1,34 +1,41 @@
-
 import React, { useState } from 'react';
 import AiCatalogView from './parts/CatalogView';
 import ReportModal from './parts/ReportModal';
 import AnalysisModal from './parts/AnalysisModal';
-import { AI_MODULE_REGISTRY, AIModuleDefinition } from '../../services/ai/registry';
-import { fetchReportData, ReportPayload } from '../../services/analytics/fetchReportData';
+import {
+  AI_MODULE_REGISTRY,
+  AIModuleDefinition,
+} from '../../services/ai/registry';
+import {
+  fetchReportData,
+  ReportPayload,
+} from '../../services/analytics/fetchReportData';
 import { generateDeepAnalysis } from '../../services/ai/insightService';
 import { getEventSummaries } from '../../services/sales/getDashboardMetrics';
 import { processSalesVelocity } from '../../services/sales/getAdvancedMetrics';
 import { fetchDailySalesStats } from '../../services/analytics/loader';
 
 const AiController: React.FC = () => {
-  const [modules, setModules] = useState<AIModuleDefinition[]>(AI_MODULE_REGISTRY);
-  const [selectedModule, setSelectedModule] = useState<AIModuleDefinition | null>(null);
+  const [modules, setModules] =
+    useState<AIModuleDefinition[]>(AI_MODULE_REGISTRY);
+  const [selectedModule, setSelectedModule] =
+    useState<AIModuleDefinition | null>(null);
   const [reportData, setReportData] = useState<ReportPayload | null>(null);
   const [loading, setLoading] = useState(false);
-  
+
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [isAnalysisModalOpen, setIsAnalysisModalOpen] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
 
   // Simulate approval process by updating local state
   const handleAuthorize = (code: string) => {
-    setModules(prev => prev.map(m => 
-        m.code === code ? { ...m, status: 'ACTIVE' } : m
-    ));
+    setModules((prev) =>
+      prev.map((m) => (m.code === code ? { ...m, status: 'ACTIVE' } : m))
+    );
   };
 
   const handleViewReport = async (code: string) => {
-    const moduleDef = modules.find(m => m.code === code);
+    const moduleDef = modules.find((m) => m.code === code);
     if (!moduleDef) return;
 
     setSelectedModule(moduleDef);
@@ -37,12 +44,12 @@ const AiController: React.FC = () => {
     setReportData(null);
 
     try {
-        const data = await fetchReportData(code);
-        setReportData(data);
+      const data = await fetchReportData(code);
+      setReportData(data);
     } catch (err) {
-        console.error("Failed to fetch report:", err);
+      console.error('Failed to fetch report:', err);
     } finally {
-        setLoading(false);
+      setLoading(false);
     }
   };
 
@@ -52,39 +59,42 @@ const AiController: React.FC = () => {
       // 1. Fetch live context data
       const [summaries, dailyStats] = await Promise.all([
         getEventSummaries(),
-        fetchDailySalesStats()
+        fetchDailySalesStats(),
       ]);
-      
+
       // 2. Process velocity
       const velocity = processSalesVelocity(dailyStats);
 
       // 3. Call AI Service
-      const response = await generateDeepAnalysis(query, { summaries, velocity });
+      const response = await generateDeepAnalysis(query, {
+        summaries,
+        velocity,
+      });
       return response;
     } catch (err) {
       console.error(err);
-      return "Failed to analyze data.";
+      return 'Failed to analyze data.';
     } finally {
       setIsAnalyzing(false);
     }
   };
 
   const handleCloseReportModal = () => {
-      setIsReportModalOpen(false);
-      setSelectedModule(null);
-      setReportData(null);
+    setIsReportModalOpen(false);
+    setSelectedModule(null);
+    setReportData(null);
   };
 
   return (
     <>
-      <AiCatalogView 
-        modules={modules} 
+      <AiCatalogView
+        modules={modules}
         onAuthorize={handleAuthorize}
-        onView={handleViewReport} 
+        onView={handleViewReport}
         onOpenAnalysis={() => setIsAnalysisModalOpen(true)}
       />
-      
-      <ReportModal 
+
+      <ReportModal
         isOpen={isReportModalOpen}
         onClose={handleCloseReportModal}
         loading={loading}
@@ -92,7 +102,7 @@ const AiController: React.FC = () => {
         moduleDef={selectedModule}
       />
 
-      <AnalysisModal 
+      <AnalysisModal
         isOpen={isAnalysisModalOpen}
         onClose={() => setIsAnalysisModalOpen(false)}
         onAnalyze={handleDeepAnalysis}
