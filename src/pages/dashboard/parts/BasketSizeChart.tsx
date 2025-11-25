@@ -23,7 +23,6 @@ const BasketSizeChart: React.FC<Props> = ({ data }) => {
             {...CHART_THEME.yAxis}
           />
           <Tooltip 
-             cursor={{ fill: 'rgba(255,255,255,0.05)' }}
              {...CHART_THEME.tooltip}
              formatter={(value: number) => [formatNumber(value), 'Transactions']}
           />

@@ -21,7 +21,6 @@ export const generateSmartInsight = async (
 
     const ai = new GoogleGenAI({ apiKey });
     
-    // ENG-005: Compress context using TokenContextManager
     const denseEvents = TokenContextManager.compressEventSummaries(topEvents, 3);
     const denseVelocity = TokenContextManager.compressVelocity(velocity);
     
@@ -36,12 +35,12 @@ export const generateSmartInsight = async (
       No markdown. No pleasantries.
     `;
 
-    const response = await ai.models.generateContent({
+    const result = await ai.models.generateContent({
       model: 'gemini-2.5-flash',
       contents: TokenContextManager.truncate(prompt), // Ensure safe length
     });
 
-    return response.text.trim();
+    return result.response.text().trim();
   } catch (error) {
     console.error("Gemini API Error:", error);
     return "Unable to generate AI insights at this moment.";
@@ -61,7 +60,7 @@ export const generatePdfSummary = async (
     const ai = new GoogleGenAI({ apiKey });
     
     const prompt = `
-      Executive Summary for "${eventName}".
+      Executive Summary for \"${eventName}\".
       - Total Gross: £${totalRev}
       - Yesterday Gross: £${yesterdayRev}
       - Run Occupancy: ${occupancy}%
@@ -74,12 +73,12 @@ export const generatePdfSummary = async (
       Professional, factual tone. No markdown.
     `;
 
-    const response = await ai.models.generateContent({
+    const result = await ai.models.generateContent({
       model: 'gemini-2.5-flash',
       contents: TokenContextManager.truncate(prompt),
     });
 
-    return response.text.trim();
+    return result.response.text().trim();
   } catch (error) {
     console.error("Gemini PDF Error:", error);
     return "AI Executive Summary could not be generated at this time.";
@@ -99,7 +98,6 @@ export const generateDeepAnalysis = async (
 
     const ai = new GoogleGenAI({ apiKey });
 
-    // Prepare dense context
     const eventContext = TokenContextManager.compressEventSummaries(contextData.summaries, 10);
     const velocityContext = contextData.velocity ? TokenContextManager.compressVelocity(contextData.velocity) : 'N/A';
 
@@ -110,7 +108,7 @@ export const generateDeepAnalysis = async (
       - Events Overview: ${eventContext}
       - Sales Velocity: ${velocityContext}
 
-      USER QUERY: "${userQuery}"
+      USER QUERY: \"${userQuery}\"
 
       INSTRUCTIONS:
       1. Analyze the provided data deeply to answer the user's query.
@@ -120,8 +118,7 @@ export const generateDeepAnalysis = async (
       5. Keep the tone professional, insightful, and direct.
     `;
 
-    // Using gemini-3-pro-preview with max thinking budget as requested
-    const response = await ai.models.generateContent({
+    const result = await ai.models.generateContent({
       model: 'gemini-3-pro-preview',
       contents: prompt,
       config: {
@@ -131,7 +128,7 @@ export const generateDeepAnalysis = async (
       }
     });
 
-    return response.text.trim();
+    return result.response.text().trim();
   } catch (error) {
     console.error("Gemini Deep Analysis Error:", error);
     return "I encountered an error while analyzing the data. Please try again.";

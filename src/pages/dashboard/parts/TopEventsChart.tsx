@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { EventSummary } from '../../../types';
 import { formatCurrency } from '../../../utils/currency';
 import ChartCard from '../../../components/Cards/ChartCard';
-import { getColorForString } from '../../../utils/theme';
+import { CHART_THEME, getColorForString } from '../../../utils/theme';
 
 interface Props {
   data: EventSummary[];
@@ -45,8 +45,7 @@ const TopEventsChart: React.FC<Props> = React.memo(({ data }) => {
             }}
           />
           <Tooltip 
-              cursor={{ fill: '#f1f5f9' }}
-              contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
+              {...CHART_THEME.tooltip}
               formatter={(value: number) => [formatCurrency(value), 'Revenue']}
           />
           <Bar 

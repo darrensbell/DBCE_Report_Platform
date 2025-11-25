@@ -57,6 +57,9 @@ export const CHART_THEME = {
       color: '#f8fafc'
     },
     itemStyle: { color: '#e2e8f0' },
-    cursor: { fill: 'rgba(255, 255, 255, 0.05)' }
+    cursor: { 
+      stroke: 'rgba(255, 255, 255, 0.1)',
+      strokeDasharray: '3 3'
+    }
   }
 };

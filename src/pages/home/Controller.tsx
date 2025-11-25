@@ -1,7 +1,5 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
-import Header from '../../components/Layout/Header';
-import Footer from '../../components/Layout/Footer';
 import WelcomeHero from './parts/WelcomeHero';
 import EventGrid from './parts/EventGrid';
 import EventCard from './parts/EventCard';
@@ -116,57 +114,51 @@ const HomeController: React.FC = () => {
   const visibleSummaries = summaries.filter(s => !archivedEventNames.includes(s.event_name || ''));
 
   return (
-    <div className="h-full flex flex-col bg-slate-950 font-sans overflow-hidden">
-      <Header onDataUpdate={handleDataUpdate} />
-      
-      <main className="flex-1 overflow-y-auto scroll-smooth p-6">
-        <div className="max-w-[1600px] mx-auto">
-          
-          <WelcomeHero 
-             yesterdayRevenue={yesterdayRev} 
-             yesterdayTickets={yesterdayTix} 
-             eventCount={visibleSummaries.length} 
-          />
+    <>
+      <div className="max-w-[1600px] mx-auto">
+        
+        <WelcomeHero 
+           yesterdayRevenue={yesterdayRev} 
+           yesterdayTickets={yesterdayTix} 
+           eventCount={visibleSummaries.length} 
+        />
 
-          <div className="mb-6 flex justify-between items-end">
-             <h2 className="text-2xl font-black text-white">Active Productions</h2>
-             <div className="text-sm text-slate-500">Sorted by Priority & Revenue</div>
-          </div>
-
-          <EventGrid>
-             {visibleSummaries.map(event => {
-                const eventName = event.event_name || '';
-                
-                // Find all show definitions for this event (e.g. Matinee, Evening)
-                const eventShows = shows.filter(s => s.event_name === eventName);
-                
-                // Aggregate targets from all performances so the progress bar reflects the TOTAL budget
-                const totalRevenueTarget = eventShows.reduce((sum, s) => sum + (Number(s.revenue_target) || 0), 0);
-                
-                // Use the first show definition for metadata like venue and favorite status
-                const primaryShowDef = eventShows[0];
-                
-                // Construct a display definition that includes the aggregated target
-                const displayDef = primaryShowDef ? {
-                    ...primaryShowDef,
-                    revenue_target: totalRevenueTarget
-                } : undefined;
-
-                return (
-                   <EventCard 
-                      key={eventName}
-                      summary={event}
-                      showDef={displayDef}
-                      trendData={getEventTrend(eventName)}
-                      onPin={() => handlePin(eventName, !!displayDef?.is_favorite)}
-                   />
-                );
-             })}
-          </EventGrid>
+        <div className="mb-6 flex justify-between items-end">
+           <h2 className="text-2xl font-black text-white">Active Productions</h2>
+           <div className="text-sm text-slate-500">Sorted by Priority & Revenue</div>
         </div>
-      </main>
 
-      <Footer />
+        <EventGrid>
+           {visibleSummaries.map(event => {
+              const eventName = event.event_name || '';
+              
+              // Find all show definitions for this event (e.g. Matinee, Evening)
+              const eventShows = shows.filter(s => s.event_name === eventName);
+              
+              // Aggregate targets from all performances so the progress bar reflects the TOTAL budget
+              const totalRevenueTarget = eventShows.reduce((sum, s) => sum + (Number(s.revenue_target) || 0), 0);
+              
+              // Use the first show definition for metadata like venue and favorite status
+              const primaryShowDef = eventShows[0];
+              
+              // Construct a display definition that includes the aggregated target
+              const displayDef = primaryShowDef ? {
+                  ...primaryShowDef,
+                  revenue_target: totalRevenueTarget
+              } : undefined;
+
+              return (
+                 <EventCard 
+                    key={eventName}
+                    summary={event}
+                    showDef={displayDef}
+                    trendData={getEventTrend(eventName)}
+                    onPin={() => handlePin(eventName, !!displayDef?.is_favorite)}
+                 />
+              );
+           })}
+        </EventGrid>
+      </div>
 
       <ArchivePromptModal 
         isOpen={!!archiveCandidate}
@@ -176,7 +168,7 @@ const HomeController: React.FC = () => {
         onSnooze={handleArchiveSnooze}
         isProcessing={isArchiving}
       />
-    </div>
+    </>
   );
 };
 

@@ -24,11 +24,11 @@ const Footer: React.FC = () => {
   }, [checkStatus]);
 
   return (
-    <footer className="bg-slate-950 border-t border-white/5 py-3 px-6 flex-none z-10">
-      <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-500 font-medium">
+    <footer className="bg-slate-950 border-t border-white/5 py-2 px-6 flex-none z-10">
+      <div className="max-w-7xl mx-auto flex items-center justify-between flex-wrap gap-x-6 gap-y-2 text-xs text-slate-500 font-medium">
         
         {/* Left: Brand / Context */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 flex-wrap">
           <div className="flex items-center gap-2 text-slate-400">
              <ShieldCheck className="w-4 h-4 text-indigo-500" />
              <span>Admin System Status</span>

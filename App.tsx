@@ -1,6 +1,6 @@
 
 import React, { Suspense, lazy } from 'react';
-import { HashRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import ErrorBoundary from './src/components/Layout/ErrorBoundary';
 import { Loader2 } from 'lucide-react';
 
@@ -12,16 +12,16 @@ const AiSuiteRoute = lazy(() => import('./src/pages/ai-suite/index'));
 const ShowsRoute = lazy(() => import('./src/pages/shows/index'));
 
 const LoadingFallback = () => (
-  <div className="h-screen w-screen flex items-center justify-center bg-slate-950 text-indigo-500">
-    <Loader2 className="w-10 h-10 animate-spin" />
+  <div class="h-screen w-screen flex items-center justify-center bg-slate-950 text-indigo-500">
+    <Loader2 class="w-10 h-10 animate-spin" />
   </div>
 );
 
 const App: React.FC = () => {
   return (
     <ErrorBoundary>
-      <HashRouter>
-        <div className="h-screen w-screen overflow-hidden flex flex-col bg-slate-950 text-slate-100">
+      <BrowserRouter>
+        <div class="h-screen w-screen overflow-hidden flex flex-col bg-slate-950 text-slate-100">
           <Suspense fallback={<LoadingFallback />}>
             <Routes>
               <Route path="/" element={<HomeRoute />} />
@@ -32,7 +32,7 @@ const App: React.FC = () => {
             </Routes>
           </Suspense>
         </div>
-      </HashRouter>
+      </BrowserRouter>
     </ErrorBoundary>
   );
 };

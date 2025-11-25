@@ -6,9 +6,9 @@
   For Dev/Preview (Here), leave them commented to avoid errors.
 */
 
-/* @tailwind base; */
-/* @tailwind components; */
-/* @tailwind utilities; */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 /* Custom scrollbar for dark mode */
 ::-webkit-scrollbar {

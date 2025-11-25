@@ -28,7 +28,6 @@ const PriceBandChart: React.FC<Props> = ({ data }) => {
             tick={{ ...CHART_THEME.yAxis.tick, fill: '#cbd5e1' }}
           />
           <Tooltip 
-             cursor={{ fill: 'rgba(255,255,255,0.05)' }}
              {...CHART_THEME.tooltip}
              formatter={(value: number, name: string) => {
                if (name === 'revenue') return [formatCurrency(value), 'Revenue'];
