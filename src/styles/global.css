@@ -1,0 +1,107 @@
+/* 
+  !!! MIGRATION NOTE: !!!
+  For Production (Firebase/Build), UNCOMMENT the three lines below.
+  The build tool (PostCSS) needs them to generate the CSS file.
+  
+  For Dev/Preview (Here), leave them commented to avoid errors.
+*/
+
+/* @tailwind base; */
+/* @tailwind components; */
+/* @tailwind utilities; */
+
+/* Custom scrollbar for dark mode */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0f172a; /* slate-900 */
+}
+::-webkit-scrollbar-thumb {
+  background: #334155; /* slate-700 */
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #475569; /* slate-600 */
+}
+
+@media print {
+  @page {
+    size: auto;
+    margin: 5mm;
+  }
+  
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* RESET TO WHITE FOR PRINTING */
+  html, body, #root {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    position: relative !important;
+  }
+
+  #root > div, .h-screen, .h-full, .overflow-hidden, .overflow-y-auto {
+    height: auto !important;
+    width: 100% !important;
+    overflow: visible !important;
+    display: block !important;
+    position: static !important;
+  }
+
+  header, footer, .no-print, button, nav, .fixed {
+    display: none !important;
+  }
+
+  main {
+    display: block !important;
+    height: auto !important;
+    width: 100% !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .grid {
+    display: grid !important;
+    break-inside: avoid;
+  }
+  
+  .recharts-responsive-container {
+    min-height: 300px !important;
+    width: 100% !important;
+    overflow: visible !important;
+  }
+  .recharts-wrapper {
+    width: 100% !important;
+  }
+
+  /* Glass Cards become Borders for Print */
+  .glass-card, .bg-slate-900, .bg-white {
+    background-color: #ffffff !important;
+    border: 1px solid #ddd !important;
+    box-shadow: none !important;
+    color: #000 !important;
+  }
+
+  .text-slate-400, .text-slate-500 {
+    color: #555 !important;
+  }
+  .text-white, .text-slate-100 {
+    color: #000 !important;
+  }
+  
+  h1, h2, h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+}
